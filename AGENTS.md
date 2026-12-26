@@ -37,10 +37,15 @@ the app's and are ignored by git.
 ## Checks
 
 ```sh
+npm ci
 npm run sync
+npm run lint
 npm test
 for m in mods/*/; do herdr-app check "$m"; done
 ```
+
+CI runs the lint ([Biome](https://biomejs.dev), rules only: it does not format) and the tests on every
+pull request. It cannot run `herdr-app check`, so run that yourself.
 
 `check` only renders the first state, so also try the change in the app. The app may be holding
 the person's running terminals: use a separate instance, not theirs. Give it its own `HOME`,

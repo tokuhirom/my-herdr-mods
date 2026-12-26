@@ -92,7 +92,7 @@ export class Panel {
       .when(commit.sha === current, el => el.bg(t.selected)).hover(s => s.bg(t.hover))
       .child(h_flex().w_full().gap(6).items_center()
         .children(commit.refs.slice(0, 3).map(ref => div().flex_none().max_w(130).truncate().px(5).rounded(4).text_size(10.5)
-          .bg(t.accent + "24").text_color(t.accent).child(ref.replace("HEAD -> ", ""))))
+          .bg(`${t.accent}24`).text_color(t.accent).child(ref.replace("HEAD -> ", ""))))
         .child(div().flex_1().min_w(0).truncate().child(commit.subject)))
       .child(h_flex().w_full().gap(8).text_size(11).text_color(t.dim)
         .child(div().flex_none().child(commit.short))

@@ -48,5 +48,5 @@ layout.title = TITLE;
 
 const out = join(app, "layouts", "workbench.json");
 if (existsSync(out) && JSON.parse(readFileSync(out, "utf8")).title !== TITLE) fail(`${out} already exists and is not ours.`);
-writeFileSync(out, JSON.stringify(layout, null, 2) + "\n");
+writeFileSync(out, `${JSON.stringify(layout, null, 2)}\n`);
 console.log(`wrote   ${out}\n\nShow it with: herdr-app do layout.switch --name workbench`);

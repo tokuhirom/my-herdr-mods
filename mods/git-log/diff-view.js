@@ -61,7 +61,7 @@ export class DiffView {
     if (row.kind === "@" || row.kind === "note") return line.px(12).items_center().text_color(t.dim).child(row.text);
     const number = value => div().w(Math.ceil(this.digits * size * 0.62) + 8).flex_none().text_right().text_color(t.dim).child(value === undefined ? "" : String(value));
     return line.items_center()
-      .when(row.kind === "+", el => el.bg(t.ansi2 + "1c")).when(row.kind === "-", el => el.bg(t.ansi1 + "1c"))
+      .when(row.kind === "+", el => el.bg(`${t.ansi2}1c`)).when(row.kind === "-", el => el.bg(`${t.ansi1}1c`))
       .child(number(row.old)).child(number(row.next))
       .child(div().w(26).flex_none().text_center().text_color(row.kind === "+" ? t.ansi2 : row.kind === "-" ? t.ansi1 : t.dim).child(row.kind))
       .child(div().flex_none().child(row.text || " "));

@@ -110,7 +110,7 @@ export class Tree {
       return;
     }
     if (this.open.has(path)) {
-      for (const dir of [...this.open]) if (dir === path || dir.startsWith(path + "/")) this.open.delete(dir);
+      for (const dir of [...this.open]) if (dir === path || dir.startsWith(`${path}/`)) this.open.delete(dir);
     } else {
       this.open.add(path);
       const here = this.at;
@@ -157,7 +157,8 @@ export class Tree {
   render(cx) {
     if (!same(this.at, location())) this.refresh(cx);
     const t = theme(), bare = props()?.bare === true, { cwd } = this.at;
-    const rows = this.rows = cwd ? this.flat(cwd, 0, []) : [];
+    const rows = cwd ? this.flat(cwd, 0, []) : [];
+    this.rows = rows;
     const note = this.error ?? (!cwd ? "No folder" : rows.length ? null : this.loading ? "Loading files…" : "No files");
     return v_flex().id("code-files").size_full().min_h(0).overflow_hidden().text_color(t.foreground).text_size(13)
       .when(!bare, el => el.bg(t.background).border_1().border_color(t.border).rounded(10))

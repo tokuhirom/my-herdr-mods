@@ -170,7 +170,7 @@ export class EditorPane {
   render(cx) {
     this.paneFocus.check(() => this.state, cx);
     const t = theme(), font = settings(), base = home();
-    const path = !this.on && this.file.startsWith(base + "/") ? "~" + this.file.slice(base.length) : this.file;
+    const path = !this.on && this.file.startsWith(`${base}/`) ? `~${this.file.slice(base.length)}` : this.file;
     const state = this.saving ? "Saving…" : this.dirty ? "Unsaved" : this.on ? `Read-only · ${this.on}` : this.unsafe ? "Read-only · mixed line endings" : "";
     return v_flex().id("code-editor").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
       .on_key_down((e, cx) => {
@@ -183,7 +183,7 @@ export class EditorPane {
         .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(path))
         .child(div().flex_none().text_color(this.dirty ? t.blocked : t.dim).child(state))
         .when(this.dirty && !this.conflict, el => el.child(this.button("save", "Save", t, cx => this.save(cx), true))))
-      .when(this.conflict, el => el.child(h_flex().flex_none().px(14).py(6).gap(10).items_center().bg(t.blocked + "22").text_size(12)
+      .when(this.conflict, el => el.child(h_flex().flex_none().px(14).py(6).gap(10).items_center().bg(`${t.blocked}22`).text_size(12)
         .child(div().flex_1().min_w(0).child("This file changed on disk since you started editing."))
         .child(this.button("reload", "Reload from disk", t, cx => this.reload(cx)))
         .child(this.button("overwrite", "Overwrite", t, cx => this.save(cx, true)))))
