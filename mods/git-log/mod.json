@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Git log",
+  "palette": [
+    { "title": "Git log", "command": "tab.new", "args": { "mod": "git-log", "name": "Log" }, "words": "history commits" }
+  ]
+}
