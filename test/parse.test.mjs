@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ago, logArgs, parseLog } from "../mods/git-log/log.js";
+import { fileIcon, folderIcon } from "../mods/code-files/icons.js";
+import * as tables from "../mods/code-files/icon-tables.js";
 import { imageLink, isMarkdown, pasteCommand, pasteResult } from "../mods/code-files/paste-image.js";
 import { indentOf, languageOf, toDisk, toEditor } from "../mods/code-files/text.js";
 import { addedFile, DIFF_ARGS, flatten, parseDiff } from "../shared/diff.js";
-import { parseNumstat, parseStatus, STATUS_ARGS } from "../shared/status.js";
+import { IGNORED_ARG, parseNumstat, parseStatus, STATUS_ARGS } from "../shared/status.js";
 
 function repo(t) {
   const dir = mkdtempSync(join(tmpdir(), "my-herdr-mods-"));
@@ -126,4 +128,34 @@ test("links to the image from Markdown only", () => {
   assert.equal(text, "![alt text](image.png)");
   assert.equal(text.slice(start, end), "alt text");
   assert.ok(isMarkdown("/a/README.md") && isMarkdown("/a/b.MDX") && !isMarkdown("/a/md.js"));
+});
+
+test("ignored files and folders are listed once each", t => {
+  const { git, dir, write } = repo(t);
+  write(".gitignore", "node_modules/\n*.log\n");
+  mkdirSync(join(dir, "node_modules/a"), { recursive: true }); mkdirSync(join(dir, "src"));
+  write("node_modules/a/index.js", ""); write("src/debug.log", ""); write("src/new.js", "");
+  const ignored = parseStatus(git(...STATUS_ARGS, IGNORED_ARG)).filter(f => f.status === "!").map(f => f.path);
+  assert.deepEqual(ignored.sort(), ["node_modules/", "src/debug.log"]);
+  assert.ok(parseStatus(git(...STATUS_ARGS)).every(f => f.status !== "!"));
+});
+
+test("picks an icon by name, then by the longest extension", () => {
+  assert.equal(fileIcon("package.json"), "package-json");
+  assert.equal(fileIcon("a.JS"), "javascript");
+  assert.notEqual(fileIcon("a.test.ts"), fileIcon("a.ts"));
+  assert.equal(fileIcon("constructor"), "_file");
+  assert.equal(folderIcon("src", true), "folder_src_open");
+  assert.equal(folderIcon("toString", false), "_folder");
+  for (const ext of ["md", "py", "rb", "go", "rs", "sh", "pl", "raku", "yml", "html", "css", "java", "tf", "txt", "tsx", "c", "cpp"]) {
+    assert.notEqual(fileIcon(`a.${ext}`), "_file", ext);
+  }
+});
+
+test("every icon in the tables exists for light and dark themes", () => {
+  const files = ["_file", ...[tables.fileNames, tables.fileExtensions, tables.languageIds].flatMap(Object.values)];
+  const folders = ["_folder", ...Object.values(tables.folderNames)].flatMap(name => [name, `${name}_open`]);
+  for (const name of new Set([...files, ...folders])) for (const flavor of ["latte", "mocha"]) {
+    assert.ok(existsSync(new URL(`../mods/code-files/icons/${flavor}/${name}.svg`, import.meta.url)), `${flavor}/${name}`);
+  }
 });
