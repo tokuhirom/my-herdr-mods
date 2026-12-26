@@ -30,6 +30,7 @@ Do not edit shipped mods or layouts; the app restores them on start.
   `scripts/import-icons.mjs`. Do not edit them, and keep `icons/LICENSE` with them. `icons.js` is ours.
 - `test/`: Node tests for the modules that import nothing from Herdr (`diff.js`, `status.js`,
   `log.js`, `text.js`, `icons.js`, `paste-image.js`). Keep parsing in such modules so it stays testable.
+- `e2e/`: tests that drive the mods in a real Herdr app.
 
 `gpui-kit.d.ts` and `jsconfig.json` appear in each mod folder when the app loads it. They are
 the app's and are ignored by git.
@@ -47,12 +48,21 @@ for m in mods/*/; do herdr-app check "$m"; done
 CI runs the lint ([Biome](https://biomejs.dev), rules only: it does not format) and the tests on every
 pull request. It cannot run `herdr-app check`, so run that yourself.
 
-`check` only renders the first state, so also try the change in the app. The app may be holding
-the person's running terminals: use a separate instance, not theirs. Give it its own `HOME`,
-`XDG_CONFIG_HOME`, `XDG_RUNTIME_DIR` (short path, mode 700) and `HERDR_APP_HOME`, which also
-gives it its own herdr-core. Under `Xvfb`, set `VK_ICD_FILENAMES` to lavapipe's `lvp_icd.json`
-and run `xdotool windowfocus` on the window: without a window manager it is never active, and
-the mods do not poll while inactive. `herdr-app do`, `status` and `shot` then drive and capture it.
+`check` only renders the first state, so also run the e2e tests (about 35 seconds, Linux only):
+
+```sh
+npm run test:e2e
+```
+
+They start a separate Herdr app on a virtual display (`Xvfb`, `xdotool`, Mesa's lavapipe) and use real
+clicks and keys. `e2e/app.mjs` gives it its own `HOME`, runtime folder and herdr-core. Keep it that
+way, and never test in the person's app: it may be holding their running terminals. To try something
+by hand, write a script that uses `App` and takes screenshots with `herdr-app shot`.
+
+- Check results in files, git, `herdr-app ls` and the mods' stored state, not in pixels. A failed test
+  leaves a screenshot in `e2e/failures/`.
+- Clicks use the positions in `at`, for the default window size. Update them when a panel's layout changes.
+- After fixing a bug, put it back for a moment to see that its test fails.
 
 ## Things that are easy to get wrong
 
