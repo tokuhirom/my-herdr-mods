@@ -5,6 +5,8 @@ uncommitted changes and browse the git log in the main area, next to your termin
 
 These are mods for the desktop app, not plugins for the `herdr` terminal program.
 
+![The Diff tab beside the Changes panel](docs/changes.png)
+
 | Mod | Where it shows | What it does |
 |---|---|---|
 | `code-files` | Files panel, and a tab per file | File tree with git status. Click a file to edit it. |
@@ -33,7 +35,11 @@ To uninstall, switch to another layout, then delete the three links in `mods/` a
 
 ## Use
 
-**Files.** The Files button in the tab bar shows the tree of the focused terminal's folder.
+### Files
+
+![Editing a file in a tab, with the file tree beside it](docs/files.png)
+
+The Files button in the tab bar shows the tree of the focused terminal's folder.
 Clicking a file opens it in a tab, or goes back to its tab if it is already open.
 
 - `ctrl-s` (`cmd-s` on macOS) or the Save button saves.
@@ -44,11 +50,17 @@ Clicking a file opens it in a tab, or goes back to its tab if it is already open
   `wl-clipboard` (Wayland).
 - Closing a tab with unsaved edits keeps them as a draft, restored when you open the file again.
 
-**Changes.** Clicking a file opens the Diff tab and scrolls to that file. The diff compares the
+### Changes
+
+Clicking a file opens the Diff tab and scrolls to that file. The diff compares the
 working tree with `HEAD`, staged or not, and includes untracked files. "Commit all" stages
 everything (`git add -A`) and commits it.
 
-**Log.** Open it with the Log button in the Changes panel, or "Git log" in the command palette
+### Log
+
+![Commits with the selected commit's diff](docs/log.png)
+
+Open it with the Log button in the Changes panel, or "Git log" in the command palette
 (`ctrl-shift-p`). `j`/`k` or the arrow keys move between commits, Page Up/Down by ten, Home/End to
 the ends. "All branches" includes every branch, remote and tag. A merge shows what it brought
 into its first parent.
@@ -70,3 +82,7 @@ To open the log with a key, add this to `~/.config/herdr-app/keys.json`:
 ## Development
 
 See [AGENTS.md](AGENTS.md).
+
+## License
+
+[MIT](LICENSE)
