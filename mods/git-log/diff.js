@@ -8,7 +8,7 @@ export const DIFF_ARGS = ["--no-color", "--no-ext-diff", "--no-textconv", "--src
 
 function clean(text) {
   let line = text.endsWith("\r") ? text.slice(0, -1) : text;
-  if (line.length > MAX_LINE) line = line.slice(0, MAX_LINE) + "… (line truncated)";
+  if (line.length > MAX_LINE) line = `${line.slice(0, MAX_LINE)}… (line truncated)`;
   // The text renderer draws a tab as nothing: pad to the next 4-column stop.
   let out = "";
   for (const part of line.split(/(\t)/)) out += part === "\t" ? " ".repeat(4 - (out.length % 4)) : part;
@@ -81,7 +81,7 @@ export function addedFile(path, text) {
     if (lines.at(-1) === "") lines.pop();
     file.add = lines.length;
     push(file, { kind: "@", text: `@@ -0,0 +1,${lines.length} @@` });
-    lines.forEach((line, i) => push(file, { kind: "+", next: i + 1, text: clean(line) }));
+    for (const [i, line] of lines.entries()) push(file, { kind: "+", next: i + 1, text: clean(line) });
   }
   return file;
 }

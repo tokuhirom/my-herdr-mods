@@ -1,1 +1,13 @@
-{ "private": true, "license": "MIT", "type": "module", "scripts": { "sync": "node scripts/sync-shared.mjs", "test": "node --test" } }
+{
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-shared.mjs",
+    "lint": "biome lint --error-on-warnings",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
+}
