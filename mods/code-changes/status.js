@@ -3,9 +3,14 @@
 
 export const STATUS_ARGS = ["status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all"];
 
-/** `git status --porcelain=v1 -z --no-renames` as `[{ path, status, untracked }]`. */
+/** Adds what .gitignore hides, naming an ignored folder once instead of everything in it. */
+export const IGNORED_ARG = "--ignored=matching";
+
+/** `git status --porcelain=v1 -z --no-renames` as `[{ path, status, untracked }]`.
+ *  Ignored paths have status "!"; a folder's path ends in "/". */
 export function parseStatus(text) {
   return text.split("\0").filter(Boolean).map(entry => {
+    if (entry.startsWith("!! ")) return { path: entry.slice(3), status: "!", untracked: false };
     const xy = entry.slice(0, 2), untracked = xy === "??";
     const conflict = xy.includes("U") || xy === "AA" || xy === "DD";
     const status = conflict ? "U" : xy.includes("D") ? "D" : untracked || xy.includes("A") ? "A" : "M";

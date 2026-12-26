@@ -41,6 +41,7 @@ To uninstall, switch to another layout, then delete the three links in `mods/` a
 
 The Files button in the tab bar shows the tree of the focused terminal's folder.
 Clicking a file opens it in a tab, or goes back to its tab if it is already open.
+Files and folders that git ignores are gray.
 
 - `ctrl-s` (`cmd-s` on macOS) or the Save button saves.
 - If the file changes on disk, the editor reloads it. If you also have unsaved edits, it
@@ -85,4 +86,6 @@ See [AGENTS.md](AGENTS.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except the file icons in `mods/code-files/icons/`, which come from
+[Catppuccin Icons for VSCode](https://github.com/catppuccin/vscode-icons) under
+[their own MIT license](mods/code-files/icons/LICENSE). Logos in them belong to their owners.

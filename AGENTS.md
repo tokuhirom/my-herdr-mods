@@ -24,8 +24,10 @@ Do not edit shipped mods or layouts; the app restores them on start.
   each mod carries copies. **Edit `shared/`, then run `npm run sync`.** Never edit the copies.
   `scripts/shared-files.mjs` lists which mod gets what; a test fails when they differ.
 - `scripts/install.mjs`: links the mods and derives the `workbench` layout from `main`.
+- `mods/code-files/icons/` and `icon-tables.js`: copied from catppuccin/vscode-icons (MIT) by
+  `scripts/import-icons.mjs`. Do not edit them, and keep `icons/LICENSE` with them. `icons.js` is ours.
 - `test/`: Node tests for the modules that import nothing from Herdr (`diff.js`, `status.js`,
-  `log.js`, `text.js`, `paste-image.js`). Keep parsing in such modules so it stays testable.
+  `log.js`, `text.js`, `icons.js`, `paste-image.js`). Keep parsing in such modules so it stays testable.
 
 `gpui-kit.d.ts` and `jsconfig.json` appear in each mod folder when the app loads it. They are
 the app's and are ignored by git.
