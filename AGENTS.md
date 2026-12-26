@@ -23,7 +23,9 @@ Do not edit shipped mods or layouts; the app restores them on start.
 - `shared/`: code used by several mods. Herdr refuses imports from outside a mod's folder, so
   each mod carries copies. **Edit `shared/`, then run `npm run sync`.** Never edit the copies.
   `scripts/shared-files.mjs` lists which mod gets what; a test fails when they differ.
-- `scripts/install.mjs`: links the mods and derives the `workbench` layout from `main`.
+- `scripts/install.mjs`: links the mods and derives the `workbench` layout from `main`. The Changes
+  block becomes a stack of Changes and Log that keeps the id `changes`, because Herdr's tab bar only
+  has buttons for the ids `files` and `changes`. `shared/panel-tabs.js` switches between the two.
 - `mods/code-files/icons/` and `icon-tables.js`: copied from catppuccin/vscode-icons (MIT) by
   `scripts/import-icons.mjs`. Do not edit them, and keep `icons/LICENSE` with them. `icons.js` is ours.
 - `test/`: Node tests for the modules that import nothing from Herdr (`diff.js`, `status.js`,

@@ -1,9 +1,10 @@
 import { div } from "gpui-kit";
 import { h_flex, Input, InputState, Scrollbar, v_flex, v_virtual_list } from "gpui-base";
-import { checking, notify, props, setShared, shared, theme, watchFolder, window } from "herdr";
+import { checking, props, setShared, shared, theme, watchFolder, window } from "herdr";
 import { location, openTab } from "./context.js";
 import { statusColor } from "./diff-view.js";
 import { repoName, topLevel } from "./git.js";
+import { panelTabs } from "./panel-tabs.js";
 import { changes, commitAll } from "./repo.js";
 
 const POLL = 10000, ROW = 26;
@@ -84,12 +85,6 @@ export class Panel {
     openTab("code-changes", key, "Diff", { view: "diff", root, on }, cx);
   }
 
-  log(cx) {
-    const { root } = this, { on } = this.at;
-    try { openTab("git-log", JSON.stringify([on, root]), "Log", { root, on }, cx); }
-    catch (e) { notify({ title: "Cannot open the git log", body: String(e?.message ?? e), level: "error" }); }
-  }
-
   commit(cx) {
     const message = this.message.trim(), { root, at } = this;
     if (!message || !root || !this.files.length || this.busy) return;
@@ -135,10 +130,9 @@ export class Panel {
       .track_focus(this.focus)
       .on_key_down((e, cx) => { if (e.key === "escape" && this.typing) { this.focus.focus(); cx.stop_propagation(); } })
       .child(h_flex().h(32).flex_none().pl(14).pr(8).gap(6).items_center().text_size(12.5)
-        .child(div().font_medium().child("Changes"))
+        .child(panelTabs(t, "Changes"))
         .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(root ? `${repoName(root)} · ${files.length}` : ""))
-        .when(files.length > 0, el => el.child(this.link("diff", "Diff", t, cx => this.show(null, cx))))
-        .when(Boolean(root), el => el.child(this.link("log", "Log", t, cx => this.log(cx)))))
+        .when(files.length > 0, el => el.child(this.link("diff", "Diff", t, cx => this.show(null, cx)))))
       .when(Boolean(note), el => el.child(div().flex_none().px(14).py(8).text_size(12).text_color(this.error ? t.ansi1 : t.dim).child(note)))
       .child(div().flex_1().min_h(0).px(6).relative()
         .child(v_virtual_list("code-changes-list", files.length, ROW, i => files[i].path,

@@ -30,15 +30,13 @@ export function paneShown(mod) {
 /** Hands the keyboard to a view each time its pane becomes the focused one. Call `check` from
  *  `render`. Herdr focuses the pane only, and a focus asked for in `init` is lost to it. */
 export class PaneFocus {
-  /** `key`: as given to `openTab`; without one (opened from the palette), any pane of `mod` counts. */
+  /** `key`: as given to `openTab`. */
   constructor(mod, key) { this.mod = mod; this.key = key; this.had = false; this.asked = 0; }
 
   mine() {
     const pane = focused()?.pane;
-    if (!pane) return false;
-    // Hidden copies render too: without the key, one could take the keyboard meant for another.
-    if (this.key) return shared(`${this.mod}.panes`)?.[pane] === this.key;
-    return panes().some(p => p.pane === pane && p.mod === this.mod);
+    // Other copies render too: without the key, one could take the keyboard meant for another.
+    return Boolean(pane) && shared(`${this.mod}.panes`)?.[pane] === this.key;
   }
 
   /** `target` returns what to focus, or null while there is nothing yet. */
