@@ -25,7 +25,7 @@ Do not edit shipped mods or layouts; the app restores them on start.
   `scripts/shared-files.mjs` lists which mod gets what; a test fails when they differ.
 - `scripts/install.mjs`: links the mods and derives the `workbench` layout from `main`.
 - `test/`: Node tests for the modules that import nothing from Herdr (`diff.js`, `status.js`,
-  `log.js`, `text.js`). Keep parsing in such modules so it stays testable.
+  `log.js`, `text.js`, `paste-image.js`). Keep parsing in such modules so it stays testable.
 
 `gpui-kit.d.ts` and `jsconfig.json` appear in each mod folder when the app loads it. They are
 the app's and are ignored by git.
@@ -59,6 +59,7 @@ the mods do not poll while inactive. `herdr-app do`, `status` and `shot` then dr
 - Focus asked for in `init` is lost when the pane itself takes focus. Use `PaneFocus`, which
   also checks that the pane is this copy's: hidden copies render too, and must not take the keyboard.
 - `scroll_to_item` moves only as far as needed, whatever its strategy says. See `DiffView.reveal`.
+- Mods cannot read images from the clipboard or write binary files; `paste-image.js` does both in `sh`.
 - Rows of a virtual list cannot have handlers. Use `on_item_click` on the list.
 - Git reads must not write under `.git`, or the folder watch triggers itself. Use `git()` from
   `shared/git.js`.

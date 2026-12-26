@@ -39,6 +39,9 @@ Clicking a file opens it in a tab, or goes back to its tab if it is already open
 - `ctrl-s` (`cmd-s` on macOS) or the Save button saves.
 - If the file changes on disk, the editor reloads it. If you also have unsaved edits, it
   asks whether to reload or overwrite, and never overwrites on its own.
+- Pasting an image into a Markdown file saves it beside the file as `image.png` (`image-1.png`,
+  … if taken) and inserts `![alt text](image.png)`. On Linux this needs `xclip` (X11) or
+  `wl-clipboard` (Wayland).
 - Closing a tab with unsaved edits keeps them as a draft, restored when you open the file again.
 
 **Changes.** Clicking a file opens the Diff tab and scrolls to that file. The diff compares the
@@ -62,7 +65,7 @@ To open the log with a key, add this to `~/.config/herdr-app/keys.json`:
 - Files over 1 MiB, binary files and files that mix line endings cannot be edited.
 - There is no way to create, rename or delete files yet.
 - A file's diff stops at 3,000 lines, and the first 200 untracked files are shown.
-- Only tried on Linux. macOS should work; Windows without WSL will not (the tree uses `ls`).
+- Only tried on Linux with X11. Wayland and macOS should work; Windows without WSL will not (the tree uses `ls`).
 
 ## Development
 

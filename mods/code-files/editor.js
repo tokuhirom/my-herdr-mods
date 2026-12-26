@@ -1,7 +1,8 @@
 import { div } from "gpui-kit";
 import { Editor, EditorState, h_flex, v_flex } from "gpui-base";
-import { checking, home, notify, readTextFile, settings, theme, writeTextFile } from "herdr";
+import { checking, exec, home, notify, readTextFile, settings, theme, writeTextFile } from "herdr";
 import { PaneFocus, paneShown } from "./context.js";
+import { imageLink, isMarkdown, pasteCommand, pasteResult } from "./paste-image.js";
 import { indentOf, languageOf, toDisk, toEditor } from "./text.js";
 
 const POLL = 2000, DRAFT_DELAY = 400;
@@ -44,6 +45,7 @@ export class EditorPane {
     }
     this.compare();
     this.state.on("change", (_e, cx) => this.changed(cx));
+    this.state.on("paste_other", (_e, cx) => this.pasteImage(cx));
   }
 
   text() { return toDisk(this.state.value(), this.crlf); }
@@ -54,6 +56,28 @@ export class EditorPane {
     this.compare();
     if (was !== this.dirty || this.message) { this.message = null; cx.notify(); }
     cx.spawn(async cx => { await cx.sleep(DRAFT_DELAY); if (edit === this.edits) this.keepDraft(); });
+  }
+
+  /** Saves a pasted image beside a Markdown file and links to it, as VS Code does. */
+  pasteImage(cx) {
+    if (this.readonly || this.pasting || !isMarkdown(this.file)) return;
+    this.pasting = true;
+    cx.spawn(async cx => {
+      try {
+        const name = pasteResult(await exec(...pasteCommand(this.file.slice(0, this.file.lastIndexOf("/")) || "/")));
+        if (!name || !this.state) return;
+        const { text, start, end } = imageLink(name), at = this.state.selected_range(), from = Math.min(at.start, at.end);
+        this.state.replace(text);
+        this.state.set_selected_range({ start: from + start, end: from + end });
+        // Whether or not the edit reported itself, "Unsaved" and the draft must follow it.
+        this.changed(cx);
+      } catch (e) {
+        this.message = `Paste failed: ${e?.message ?? e}`;
+      } finally {
+        this.pasting = false;
+        cx.notify();
+      }
+    });
   }
 
   // Storage belongs to this mod with these props, that is to this file.

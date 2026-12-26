@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ago, logArgs, parseLog } from "../mods/git-log/log.js";
+import { imageLink, isMarkdown, pasteCommand, pasteResult } from "../mods/code-files/paste-image.js";
 import { indentOf, languageOf, toDisk, toEditor } from "../mods/code-files/text.js";
 import { addedFile, DIFF_ARGS, flatten, parseDiff } from "../shared/diff.js";
 import { parseNumstat, parseStatus, STATUS_ARGS } from "../shared/status.js";
@@ -95,4 +96,34 @@ test("detects language and indent", () => {
   assert.deepEqual(indentOf("a:\n\tb\n\tc\n"), { tabSize: 4, hardTabs: true });
   assert.deepEqual(indentOf("a\n    b\n        c\n"), { tabSize: 4, hardTabs: false });
   assert.deepEqual(indentOf("a\n"), { tabSize: 2, hardTabs: false });
+});
+
+test("a pasted image gets a free name and never replaces a file", { skip: process.platform !== "linux" }, t => {
+  const dir = mkdtempSync(join(tmpdir(), "my-herdr-mods-")), bin = join(dir, "bin"), docs = join(dir, "it's docs");
+  t.after(() => rmSync(dir, { recursive: true }));
+  mkdirSync(bin); mkdirSync(docs);
+  // Stands in for the clipboard.
+  writeFileSync(join(bin, "xclip"), '#!/bin/sh\ncase "$*" in *TARGETS*) echo "$TYPES";; *) printf "\\000PNG";; esac\n');
+  chmodSync(join(bin, "xclip"), 0o755);
+  const paste = types => {
+    const [command, args] = pasteCommand(docs);
+    const r = spawnSync(command, args, { encoding: "utf8", env: { PATH: `${bin}:${process.env.PATH}`, TMPDIR: dir, TYPES: types } });
+    return pasteResult({ code: r.status, stdout: r.stdout, stderr: r.stderr });
+  };
+  writeFileSync(join(docs, "image.png"), "mine");
+  assert.equal(paste("image/png"), "image-1.png");
+  assert.equal(paste("image/png"), "image-2.png");
+  assert.equal(paste("image/jpeg"), "image.jpg");
+  assert.equal(paste("text/html"), null);
+  assert.equal(readFileSync(join(docs, "image.png"), "utf8"), "mine");
+  assert.equal(readFileSync(join(docs, "image-1.png"), "latin1"), "\0PNG");
+  assert.deepEqual(readdirSync(dir).sort(), ["bin", "it's docs"]);
+  assert.throws(() => pasteResult({ code: 1, stdout: "", stderr: "no" }), /no/);
+});
+
+test("links to the image from Markdown only", () => {
+  const { text, start, end } = imageLink("image.png");
+  assert.equal(text, "![alt text](image.png)");
+  assert.equal(text.slice(start, end), "alt text");
+  assert.ok(isMarkdown("/a/README.md") && isMarkdown("/a/b.MDX") && !isMarkdown("/a/md.js"));
 });
