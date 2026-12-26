@@ -11,7 +11,7 @@ These are mods for the desktop app, not plugins for the `herdr` terminal program
 |---|---|---|
 | `code-files` | Files panel, and a tab per file | File tree with git status. Click a file to edit it. |
 | `code-changes` | Changes panel, and a **Diff** tab | List of uncommitted changes and a commit box. Click a file to see its diff in the main area. |
-| `git-log` | **Log** tab | Commits on the left, the selected commit's message and diff on the right. |
+| `git-log` | Log panel, and a **Commit** tab | List of commits. Click one to see its message and diff in the main area. |
 
 ## Install
 
@@ -26,8 +26,8 @@ herdr-app do layout.switch --name workbench
 
 The installer links the mods into `~/.config/herdr-app/mods/` (or `$HERDR_APP_HOME`) and
 writes a `workbench` layout: Herdr's own `main` layout with its Files and Changes panels
-replaced by these. Your other layouts are left alone; `ctrl-shift-l` switches between them.
-Run the installer again after a Herdr update to pick up changes to the `main` layout. That
+replaced by these. The Log panel shares the Changes panel's place. Your other layouts are left alone; `ctrl-shift-l` switches between them.
+Run the installer again after updating Herdr or these mods, to pick up layout changes. That
 rewrites `workbench.json`, so clone the layout if you want to customize it.
 
 To uninstall, switch to another layout, then delete the three links in `mods/` and
@@ -59,18 +59,12 @@ everything (`git add -A`) and commits it.
 
 ### Log
 
-![Commits with the selected commit's diff](docs/log.png)
+![The selected commit beside the Log panel](docs/log.png)
 
-Open it with the Log button in the Changes panel, or "Git log" in the command palette
-(`ctrl-shift-p`). `j`/`k` or the arrow keys move between commits, Page Up/Down by ten, Home/End to
-the ends. "All branches" includes every branch, remote and tag. A merge shows what it brought
-into its first parent.
-
-To open the log with a key, add this to `~/.config/herdr-app/keys.json`:
-
-```json
-{ "global": { "ctrl-shift-g": { "command": "tab.new", "args": { "mod": "git-log", "name": "Log" } } } }
-```
+Press Changes in the tab bar, then Log at the top of the panel. Clicking a commit opens it in the
+Commit tab. After that, `j`/`k` or the arrow keys move between commits and the tab follows; Page
+Up/Down moves by ten and Home/End to the ends. If you closed the tab, Enter opens it again. "All
+branches" includes every branch, remote and tag. A merge shows what it brought into its first parent.
 
 ## Limits
 

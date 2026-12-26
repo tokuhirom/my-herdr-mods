@@ -1,12 +1,22 @@
 #!/usr/bin/env node
 // Links the mods into the Herdr app's folder and writes a "workbench" layout:
-// Herdr's main layout with its Files and Changes panels replaced by ours.
+// Herdr's main layout with its Files panel replaced by ours, and its Changes panel by a
+// stack of our Changes and Log panels (see shared/panel-tabs.js).
 import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, symlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPLACE = { files: "code-files", changes: "code-changes" };
+const block = (id, mod, props) => ({ id, type: "block", content: { mod, props } });
+const REPLACE = {
+  files: node => { node.content.mod = "code-files"; },
+  changes: node => {
+    const { props } = node.content;
+    delete node.content;
+    // The id stays "changes": Herdr's Changes button looks for it.
+    Object.assign(node, { type: "stack", active: "changes-list", children: [block("changes-list", "code-changes", props), block("changes-log", "git-log", props)] });
+  },
+};
 const TITLE = "Workbench (my-herdr-mods)";
 const source = fileURLToPath(new URL("../mods/", import.meta.url));
 const app = process.env.HERDR_APP_HOME || join(homedir(), ".config", "herdr-app");
@@ -29,10 +39,8 @@ for (const mod of ["code-files", "code-changes", "git-log"]) {
 const layout = JSON.parse(readFileSync(main, "utf8"));
 const missing = new Set(Object.keys(REPLACE));
 (function walk(node) {
-  if (node.content?.mod in REPLACE) {
-    missing.delete(node.content.mod);
-    node.content.mod = REPLACE[node.content.mod];
-  }
+  const mod = node.content?.mod;
+  if (missing.delete(mod)) { REPLACE[mod](node); return; }
   for (const child of node.children ?? []) walk(child);
 })(layout);
 if (missing.size) fail(`Herdr's main layout has no ${[...missing].join(" or ")} panel to replace.`);
