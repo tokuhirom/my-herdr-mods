@@ -3,3 +3,4 @@ mods/*/gpui-kit.d.ts
 mods/*/jsconfig.json
 
 node_modules/
+e2e/failures/
