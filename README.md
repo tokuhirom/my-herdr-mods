@@ -9,7 +9,7 @@ These are mods for the desktop app, not plugins for the `herdr` terminal program
 
 | Mod | Where it shows | What it does |
 |---|---|---|
-| `code-files` | Files panel, and a tab per file | File tree with git status. Click a file to edit it. |
+| `code-files` | Files panel, and a tab per file | File tree with git status. Click a file to edit it, with a preview for Markdown. |
 | `code-changes` | Changes panel, and a **Diff** tab | List of uncommitted changes and a commit box. Click a file to see its diff in the main area. |
 | `git-log` | Log panel, and a **Commit** tab | List of commits. Click one to see its message and diff in the main area. |
 
@@ -50,6 +50,17 @@ Files and folders that git ignores are gray.
   … if taken) and inserts `![alt text](image.png)`. On Linux this needs `xclip` (X11) or
   `wl-clipboard` (Wayland).
 - Closing a tab with unsaved edits keeps them as a draft, restored when you open the file again.
+
+#### Markdown preview
+
+![A Markdown file rendered in its tab](docs/preview.png)
+
+The Preview button, or `ctrl-shift-v` (`cmd-shift-v` on macOS), switches a Markdown file between
+editing and preview. The preview shows unsaved edits, and follows the file when it changes on disk.
+Links to other files open them in a tab; web links open in the browser.
+
+An image shows when it is a local file and on a line of its own. Images from the web, inside a line
+of text or written as HTML `<img>` do not: except for `<img>`, a link takes their place.
 
 ### Changes
 

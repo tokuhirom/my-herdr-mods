@@ -7,6 +7,7 @@ import test from "node:test";
 import { ago, logArgs, parseLog } from "../mods/git-log/log.js";
 import { fileIcon, folderIcon } from "../mods/code-files/icons.js";
 import * as tables from "../mods/code-files/icon-tables.js";
+import { imageCommand, previewParts, resolveTarget } from "../mods/code-files/markdown.js";
 import { imageLink, isMarkdown, pasteCommand, pasteResult } from "../mods/code-files/paste-image.js";
 import { indentOf, languageOf, toDisk, toEditor } from "../mods/code-files/text.js";
 import { addedFile, DIFF_ARGS, flatten, parseDiff } from "../shared/diff.js";
@@ -158,4 +159,39 @@ test("every icon in the tables exists for light and dark themes", () => {
   for (const name of new Set([...files, ...folders])) for (const flavor of ["latte", "mocha"]) {
     assert.ok(existsSync(new URL(`../mods/code-files/icons/${flavor}/${name}.svg`, import.meta.url)), `${flavor}/${name}`);
   }
+});
+
+test("previewParts splits at images on their own line", () => {
+  assert.deepEqual(previewParts("# T\n\n![a](image.png)\n\nend ![b](<my b.png>) `![c](c.png)`"), [
+    { text: "# T\n" }, { image: "image.png", alt: "a" }, { text: "\nend [b](<my b.png>) `![c](c.png)`" },
+  ]);
+  assert.deepEqual(previewParts('![](a(1).png "title")'), [{ image: "a(1).png", alt: "" }]);
+  assert.deepEqual(previewParts("[![CI](https://x/b.svg)](https://x)"), [{ text: "[CI](https://x)" }]);
+});
+
+test("previewParts leaves code alone and gives every part the link definitions", () => {
+  const code = "```md\n![a](a.png)\n```";
+  assert.deepEqual(previewParts(code), [{ text: code }]);
+  assert.deepEqual(previewParts("[x]\n![a](a.png)\n[x]: https://x").map(p => p.text?.includes("[x]: https://x")), [true, undefined, true]);
+  assert.deepEqual(previewParts("---\na: 1\n---\nhi"), [{ text: "```yaml\na: 1\n```\nhi" }]);
+});
+
+test("resolveTarget finds files and refuses other schemes", () => {
+  assert.deepEqual(resolveTarget("https://x/y#z", "/d"), { url: "https://x/y#z" });
+  assert.deepEqual(resolveTarget("../my%20a.md#top", "/d/e"), { path: "/d/my a.md" });
+  assert.deepEqual(resolveTarget("/abs.md", "/d"), { path: "/abs.md" });
+  for (const target of ["#top", "javascript:x", "file:///etc/passwd", "//host/x", ""]) assert.equal(resolveTarget(target, "/d"), null);
+});
+
+test("imageCommand links images under a name that follows their content", () => {
+  const dir = mkdtempSync(join(tmpdir(), "preview-")), links = join(dir, "links"), a = join(dir, "it's a.PNG");
+  const run = (...paths) => { const [cmd, args] = imageCommand(links, paths); return execFileSync(cmd, args, { encoding: "utf8" }).split("\n").slice(0, -1); };
+  try {
+    writeFileSync(a, "one"); writeFileSync(join(dir, "b.txt"), "text");
+    const [first, text, missing] = run(a, join(dir, "b.txt"), join(dir, "none.png"));
+    assert.equal(readFileSync(join(links, first), "utf8"), "one");
+    assert.deepEqual([text, missing], ["", ""]);
+    writeFileSync(a, "two");
+    assert.notEqual(run(a)[0], first);
+  } finally { rmSync(dir, { recursive: true }); }
 });

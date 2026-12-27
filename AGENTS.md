@@ -29,7 +29,7 @@ Do not edit shipped mods or layouts; the app restores them on start.
 - `mods/code-files/icons/` and `icon-tables.js`: copied from catppuccin/vscode-icons (MIT) by
   `scripts/import-icons.mjs`. Do not edit them, and keep `icons/LICENSE` with them. `icons.js` is ours.
 - `test/`: Node tests for the modules that import nothing from Herdr (`diff.js`, `status.js`,
-  `log.js`, `text.js`, `icons.js`, `paste-image.js`). Keep parsing in such modules so it stays testable.
+  `log.js`, `text.js`, `icons.js`, `markdown.js`, `paste-image.js`). Keep parsing in such modules so it stays testable.
 - `e2e/`: tests that drive the mods in a real Herdr app.
 
 `gpui-kit.d.ts` and `jsconfig.json` appear in each mod folder when the app loads it. They are
@@ -79,6 +79,8 @@ by hand, write a script that uses `App` and takes screenshots with `herdr-app sh
   also checks that the pane is this copy's: hidden copies render too, and must not take the keyboard.
 - `scroll_to_item` moves only as far as needed, whatever its strategy says. See `DiffView.reveal`.
 - Mods cannot read images from the clipboard or write binary files; `paste-image.js` does both in `sh`.
+- `TextView.markdown` draws no images, and `image()` reads only from inside `appHome()`. The preview cuts
+  the text at its images and shows them through links in `data/code-files-preview`. See `markdown.js`.
 - Rows of a virtual list cannot have handlers. Use `on_item_click` on the list.
 - Git reads must not write under `.git`, or the folder watch triggers itself. Use `git()` from
   `shared/git.js`.
