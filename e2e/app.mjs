@@ -38,6 +38,7 @@ export const at = {
   changesTab: [945, 63], logTab: [1004, 63], commit: i => [1000, 97 + 44 * i],
   message: [1040, 788],
   overwrite: [850, 129],
+  preview: [860, 95], previewText: [305, 138],
   welcomeClose: [945, 137],
 };
 

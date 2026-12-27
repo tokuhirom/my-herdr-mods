@@ -3,6 +3,7 @@ import { Editor, EditorState, h_flex, v_flex } from "gpui-base";
 import { checking, exec, home, notify, readTextFile, settings, theme, writeTextFile } from "herdr";
 import { PaneFocus, paneShown } from "./context.js";
 import { imageLink, isMarkdown, pasteCommand, pasteResult } from "./paste-image.js";
+import { Preview } from "./preview.js";
 import { indentOf, languageOf, toDisk, toEditor } from "./text.js";
 
 const POLL = 2000, DRAFT_DELAY = 400;
@@ -13,6 +14,8 @@ export class EditorPane {
   constructor({ file, on }, cx) {
     this.file = file; this.on = on ?? null;
     this.paneFocus = new PaneFocus("code-files", JSON.stringify([this.on, file]));
+    this.preview = isMarkdown(file) ? new Preview(file, this.on, cx) : null;
+    this.previewing = Boolean(this.preview) && localStorage.getItem("preview") === "1";
     this.disk = null; this.dirty = false; this.conflict = false; this.saving = false; this.edits = 0;
     cx.spawn(async cx => { await this.load(); cx.notify(); });
     if (!checking()) cx.timer.every(POLL, cx => { if (paneShown("code-files")) this.poll(cx); });
@@ -79,6 +82,22 @@ export class EditorPane {
       }
     });
   }
+
+  togglePreview(cx) {
+    if (!this.preview || !this.state) return;
+    this.previewing = !this.previewing;
+    if (this.previewing) {
+      localStorage.setItem("preview", "1");
+      // The images may have changed since the last time.
+      this.preview.text = null;
+    } else localStorage.removeItem("preview");
+    cx.notify();
+    // What takes the keyboard has to be on screen first.
+    cx.spawn(async cx => { await cx.sleep(50); this.target()?.focus(); });
+  }
+
+  /** What the keyboard belongs to. */
+  target() { return this.state && this.previewing ? this.preview.focus : this.state; }
 
   // Storage belongs to this mod with these props, that is to this file.
   readDraft() {
@@ -168,27 +187,30 @@ export class EditorPane {
   }
 
   render(cx) {
-    this.paneFocus.check(() => this.state, cx);
+    this.paneFocus.check(() => this.target(), cx);
+    const previewing = this.previewing && this.state;
+    if (previewing) this.preview.update(this.state.value(), cx);
     const t = theme(), font = settings(), base = home();
     const path = !this.on && this.file.startsWith(`${base}/`) ? `~${this.file.slice(base.length)}` : this.file;
     const state = this.saving ? "Saving…" : this.dirty ? "Unsaved" : this.on ? `Read-only · ${this.on}` : this.unsafe ? "Read-only · mixed line endings" : "";
     return v_flex().id("code-editor").size_full().min_h(0).bg(t.background).text_color(t.foreground).text_size(13)
       .on_key_down((e, cx) => {
         const { control, platform, alt, shift } = e.modifiers;
-        if (e.key !== "s" || control === platform || alt || shift) return;
-        cx.stop_propagation();
-        this.save(cx);
+        if (control === platform || alt) return;
+        if (e.key === "s" && !shift) { cx.stop_propagation(); this.save(cx); }
+        else if (e.key === "v" && shift && this.preview) { cx.stop_propagation(); this.togglePreview(cx); }
       })
       .child(h_flex().h(32).flex_none().px(14).gap(10).items_center().border_b(1).border_color(t.border).text_size(12)
         .child(div().flex_1().min_w(0).truncate().text_color(t.dim).child(path))
         .child(div().flex_none().text_color(this.dirty ? t.blocked : t.dim).child(state))
+        .when(Boolean(this.preview && this.state), el => el.child(this.button("preview", previewing ? "Edit" : "Preview", t, cx => this.togglePreview(cx))))
         .when(this.dirty && !this.conflict, el => el.child(this.button("save", "Save", t, cx => this.save(cx), true))))
       .when(this.conflict, el => el.child(h_flex().flex_none().px(14).py(6).gap(10).items_center().bg(`${t.blocked}22`).text_size(12)
         .child(div().flex_1().min_w(0).child("This file changed on disk since you started editing."))
         .child(this.button("reload", "Reload from disk", t, cx => this.reload(cx)))
         .child(this.button("overwrite", "Overwrite", t, cx => this.save(cx, true)))))
       .when(Boolean(this.message), el => el.child(div().flex_none().px(14).py(6).text_size(12).text_color(t.blocked).child(this.message)))
-      .child(this.state
+      .child(previewing ? this.preview.render(font.font_size ?? 14) : this.state
         ? Editor.new(this.state).font_family(font.font_family ?? "JetBrains Mono").text_size(font.font_size ?? 14).flex_1().min_h(0)
         : div().p(14).text_color(t.dim).child(this.error ?? "Loading…"));
   }
