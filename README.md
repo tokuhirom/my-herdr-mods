@@ -83,7 +83,7 @@ branches" includes every branch, remote and tag. A merge shows what it brought i
 - Files over 1 MiB, binary files and files that mix line endings cannot be edited.
 - There is no way to create, rename or delete files yet.
 - A file's diff stops at 3,000 lines, and the first 200 untracked files are shown.
-- Only tried on Linux with X11. Wayland and macOS should work; Windows without WSL will not (the tree uses `ls`).
+- Tried on Linux with X11 and on macOS. Wayland should work; Windows without WSL will not (the tree uses `ls`).
 
 ## Development
 
